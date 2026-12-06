@@ -22,14 +22,14 @@ const resetStore = () => {
 describe('Calculator interaction state', () => {
   beforeEach(resetStore);
 
-  it('inserts at the cursor and DEL removes the character at the cursor', () => {
+  it('inserts at the cursor and DEL removes the character before the cursor', () => {
     const store = useCalcStore.getState();
     store.appendInput('123');
-    store.moveCursorLeft();
-    store.deleteAtCursor();
+    store.moveCursorLeft(); // Input: 123, cursor at 2
+    store.deleteAtCursor(); // deleteBeforeCursor
 
-    expect(useCalcStore.getState().currentInput).toBe('12');
-    expect(useCalcStore.getState().cursorPosition).toBe(2);
+    expect(useCalcStore.getState().currentInput).toBe('13');
+    expect(useCalcStore.getState().cursorPosition).toBe(1);
   });
 
   it('keeps Backspace and DEL safe at both cursor boundaries', () => {
@@ -41,7 +41,7 @@ describe('Calculator interaction state', () => {
     store.deleteAtCursor();
     store.deleteBeforeCursor();
 
-    expect(useCalcStore.getState().currentInput).toBe('2');
+    expect(useCalcStore.getState().currentInput).toBe('12');
     expect(useCalcStore.getState().cursorPosition).toBe(0);
   });
 

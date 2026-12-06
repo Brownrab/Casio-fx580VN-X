@@ -234,4 +234,15 @@ export function toggleMixedImproper(value: number | string): FormattedResult {
   return formatResult(value, 'DECIMAL');
 }
 
-export default { formatResult, toggleSD, toggleMixedImproper };
+export function formatForSettings(value: number, numberFormat: DisplayFormat | 'NORM1' | 'NORM2' | 'FIX' | 'SCI', decimalPlaces = 2, scientificDigits = 5): FormattedResult {
+  if (!Number.isFinite(value)) return formatResult(value, 'DECIMAL');
+  if (numberFormat === 'FIX') {
+    return { displayString: value.toFixed(Math.max(0, Math.min(9, decimalPlaces))), format: 'DECIMAL', canToggleSD: true };
+  }
+  if (numberFormat === 'SCI') {
+    return { displayString: value.toExponential(Math.max(1, Math.min(10, scientificDigits)) - 1).replace('e+', '×10^'), format: 'SCIENTIFIC', canToggleSD: true };
+  }
+  return formatResult(value, 'EXACT');
+}
+
+export default { formatResult, toggleSD, toggleMixedImproper, formatForSettings };

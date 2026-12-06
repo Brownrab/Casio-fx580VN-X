@@ -8,6 +8,8 @@ export interface KeyBinding {
   keyType?: 'normal' | 'shift' | 'alpha' | 'replay' | 'ac' | 'del' | 'equals' | 'sd';
   action?: string; // Special action identifier
   value?: string; // Value passed to the action
+  shiftValue?: string; // Canonical value used by the SHIFT layer
+  alphaValue?: string; // Canonical value used by the ALPHA layer
 }
 
 // Zone 1: Replay D-Pad (Circular 4-way navigation)
@@ -31,17 +33,17 @@ export const TOP_FUNCTION_KEYS: KeyBinding[] = [
 
 // Zone 3: Scientific Function Keys - Row 1 (12 keys)
 export const SCIENTIFIC_ROW1_KEYS: KeyBinding[] = [
-  { id: 'integral', normal: '∫dx', shift: '∫dx', alpha: 'A', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: '∫(' },
-  { id: 'd_dx', normal: 'd/dx', shift: 'd²/dx²', alpha: 'B', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: 'd/dx(' },
-  { id: 'sigma', normal: 'Σ', shift: 'Π', alpha: 'C', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: 'Σ(' },
+  { id: 'integral', normal: '∫dx', shift: '∫dx', alpha: 'A', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'template', value: 'integral', alphaValue: 'A' },
+  { id: 'd_dx', normal: 'd/dx', shift: 'd²/dx²', alpha: 'B', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'template', value: 'derivative', alphaValue: 'B' },
+  { id: 'sigma', normal: 'Σ', shift: 'Π', alpha: 'C', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: 'Σ(', alphaValue: 'C' }, 
   { id: 'logab', normal: 'logₐb', shift: 'x!', alpha: 'D', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: 'log(' },
   { id: 'ln', normal: 'ln', shift: 'log', alpha: 'E', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: 'ln(' },
   { id: 'e_x', normal: 'eˣ', shift: '10ˣ', alpha: 'F', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: 'e^' },
   { id: 'a_b_c', normal: 'aᵇ/꜀', shift: '√³', alpha: 'X', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: '^' },
-  { id: 'fraction', normal: '□/□', shift: '√□', alpha: 'Y', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: '/', },
-  { id: 'sqrt', normal: '√□', shift: 'x√□', alpha: 'M', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: '√(' },
-  { id: 'x_squared', normal: 'x²', shift: 'x³', alpha: ',', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: '^2' },
-  { id: 'x_pow', normal: 'x^□', shift: 'x⁻¹', alpha: '→M', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: '^' },
+  { id: 'fraction', normal: '□/□', shift: '√□', alpha: 'Y', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'template', value: 'fraction', alphaValue: 'Y' },
+  { id: 'sqrt', normal: '√□', shift: 'x√□', alpha: 'M', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'template', value: 'root', alphaValue: 'M' },
+  { id: 'x_squared', normal: 'x²', shift: 'x³', alpha: ',', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: '^2', alphaValue: ',' },
+  { id: 'x_pow', normal: 'x^□', shift: 'x⁻¹', alpha: '→M', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'template', value: 'power', alphaValue: '→M' },
   { id: 'log', normal: 'log', shift: '10ˣ', alpha: 'A', category: 'SCIENTIFIC_ROW1', keyType: 'normal', action: 'appendInput', value: 'log(' },
 ];
 

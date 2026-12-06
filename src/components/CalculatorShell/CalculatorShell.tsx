@@ -19,6 +19,7 @@ export const CalculatorShell: React.FC = () => {
     activeMode,
     angleUnit,
     numberFormat,
+    fractionResult,
     inputOutputMode,
     insertAtCursor,
     clearAll,
@@ -34,6 +35,10 @@ export const CalculatorShell: React.FC = () => {
     menuScreen,
     isOff,
     openMenu,
+    cycleAngleUnit,
+    cycleNumberFormat,
+    toggleFractionResult,
+    toggleInputOutputMode,
   } = useCalcStore();
 
   useEffect(() => {
@@ -84,10 +89,11 @@ export const CalculatorShell: React.FC = () => {
         <aside className="order-2 rounded-xl border border-casio-bodyDark/70 bg-casio-body/95 p-3 text-slate-300 shadow-body lg:order-1 lg:mt-[190px]" aria-label="Calculator status">
           <div className="mb-2 text-[10px] font-bold tracking-[0.16em] text-key-labelGold">STATUS</div>
           <dl className="grid grid-cols-2 gap-y-2 text-xs lg:grid-cols-1">
-            <div><dt className="text-[9px] text-slate-500">MODE</dt><dd className="font-bold">{activeMode}</dd></div>
-            <div><dt className="text-[9px] text-slate-500">ANGLE</dt><dd className="font-bold">{angleUnit === 'D' ? 'DEG' : angleUnit === 'R' ? 'RAD' : 'GRA'}</dd></div>
-            <div><dt className="text-[9px] text-slate-500">FORMAT</dt><dd className="font-bold">{numberFormat.replace('NORM', 'NORM ')}</dd></div>
-            <div><dt className="text-[9px] text-slate-500">I/O</dt><dd className="truncate font-bold">{inputOutputMode}</dd></div>
+            <button className="text-left" onClick={() => openMenu('mode')}><dt className="text-[9px] text-slate-500">MODE</dt><dd className="font-bold">{activeMode}</dd></button>
+            <button className="text-left" onClick={cycleAngleUnit}><dt className="text-[9px] text-slate-500">ANGLE</dt><dd className="font-bold">{angleUnit === 'D' ? 'DEG' : angleUnit === 'R' ? 'RAD' : 'GRA'}</dd></button>
+            <button className="text-left" onClick={cycleNumberFormat}><dt className="text-[9px] text-slate-500">FORMAT</dt><dd className="font-bold">{numberFormat.replace('NORM', 'NORM ')}</dd></button>
+            <button className="text-left" onClick={toggleFractionResult}><dt className="text-[9px] text-slate-500">FRACTION</dt><dd className="font-bold">{fractionResult === 'MIXED' ? 'MIXED' : 'IMPROPER'}</dd></button>
+            <button className="text-left" onClick={toggleInputOutputMode}><dt className="text-[9px] text-slate-500">I/O</dt><dd className="truncate font-bold">{inputOutputMode}</dd></button>
           </dl>
         </aside>
 

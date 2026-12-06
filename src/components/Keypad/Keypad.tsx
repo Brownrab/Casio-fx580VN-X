@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { KEY_LAYOUT, KeyBinding } from '../../config/keymap';
 import { formatResult, toggleSD } from '../../engine/formatter';
-import { useCalcStore } from '../../store/useCalcStore';
+import { useCalcStore, InputTemplate } from '../../store/useCalcStore';
 
 const keyBase = 'group relative flex min-h-[42px] min-w-0 select-none flex-col items-center justify-center rounded-key border border-black/30 px-1 pt-2 font-label text-key-base font-semibold leading-none shadow-key transition-all duration-key hover:-translate-y-px active:translate-y-[2px] active:shadow-key-active';
 const keyStyles: Record<string, string> = {
@@ -65,6 +65,34 @@ export const Keypad: React.FC = () => {
       if (key.id === 'ac') dismissError();
       if (key.id === 'replay_left' || key.id === 'replay_right') gotoError();
       return;
+    }
+
+    if (alphaMode) {
+      const alphaVal = key.alpha;
+      if (alphaVal && alphaVal.trim().length > 0 && key.action !== 'toggleAlpha') {
+        insertAtCursor(alphaVal);
+        useCalcStore.setState({ alphaMode: false });
+        return;
+      } else if (key.action !== 'toggleAlpha') {
+        useCalcStore.setState({ alphaMode: false });
+        return;
+      }
+    }
+
+    if (shiftMode) {
+      const shiftVal = key.shift;
+      if (shiftVal && shiftVal.trim().length > 0 && key.action !== 'toggleShift') {
+        if (key.action === 'template' && key.value) {
+          state.insertTemplate(key.value as InputTemplate);
+        } else {
+          insertAtCursor(shiftVal);
+        }
+        useCalcStore.setState({ shiftMode: false });
+        return;
+      } else if (key.action !== 'toggleShift') {
+        useCalcStore.setState({ shiftMode: false });
+        return;
+      }
     }
 
     switch (key.action) {

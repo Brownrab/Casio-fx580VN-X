@@ -49,6 +49,7 @@ export const Screen: React.FC = () => {
     currentInput,
     cursorPosition,
     currentResult,
+    hasCalculated,
     menuScreen,
     modeCursor,
     setupCursor,
@@ -146,7 +147,9 @@ export const Screen: React.FC = () => {
           <div className="flex min-h-[135px] flex-col justify-end">
             <div className="min-h-[38px] overflow-hidden text-left text-lcd-lg leading-8"><InputWithCursor input={currentInput} cursor={cursorPosition} showCursor={showCursor} /></div>
             <div className="flex h-3 items-center justify-start gap-1 text-[8px] opacity-60"><span>▪</span><span>▪</span></div>
-            <div className="min-h-[47px] overflow-hidden border-t border-lcd-grid/50 pt-1 text-left text-lcd-xl font-bold">{currentResult}</div>
+            <div className="min-h-[47px] overflow-hidden border-t border-lcd-grid/50 pt-1 text-left text-lcd-xl font-bold">
+              {hasCalculated ? currentResult : ''}
+            </div>
           </div>
         )}
       </div>

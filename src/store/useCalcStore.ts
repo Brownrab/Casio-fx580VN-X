@@ -17,7 +17,9 @@ export type CalcMode =
 
 export type AngleUnit = 'D' | 'R' | 'G'; // Degree, Radian, Gradian
 export type NumberFormat = 'NORM1' | 'NORM2' | 'FIX' | 'SCI';
+export type FractionResult = 'MIXED' | 'IMPROPER';
 export type InputOutputMode = 'MathI/MathO' | 'MathI/DecimalO' | 'LineI/LineO' | 'LineI/DecimalO';
+export type InputTemplate = 'fraction' | 'root' | 'power' | 'integral' | 'derivative';
 
 export type ErrorType = 
   | 'Math ERROR'
@@ -55,7 +57,12 @@ export interface CalcState {
   alphaMode: boolean;
   angleUnit: AngleUnit;
   numberFormat: NumberFormat;
+  decimalPlaces: number;
+  scientificDigits: number;
+  fractionResult: FractionResult;
   inputOutputMode: InputOutputMode;
+  inputTemplate: InputTemplate | null;
+  hasCalculated: boolean;
   variables: VariableMemory;
   ans: number;
   preAns: number;
@@ -82,8 +89,16 @@ export interface CalcState {
   toggleShift: () => void;
   toggleAlpha: () => void;
   setAngleUnit: (unit: AngleUnit) => void;
+  cycleAngleUnit: () => void;
   setNumberFormat: (format: NumberFormat) => void;
+  cycleNumberFormat: () => void;
+  setDecimalPlaces: (places: number) => void;
+  setScientificDigits: (digits: number) => void;
+  setFractionResult: (format: FractionResult) => void;
+  toggleFractionResult: () => void;
   setInputOutputMode: (mode: InputOutputMode) => void;
+  toggleInputOutputMode: () => void;
+  insertTemplate: (template: InputTemplate) => void;
   
   // Actions - Input handling with cursor
   appendInput: (char: string) => void;
@@ -123,14 +138,19 @@ export interface CalcState {
   setCursorBlink: (show: boolean) => void;
 }
 
-export const useCalcStore = create<CalcState>((set) => ({
+export const useCalcStore = create<CalcState>((set, get) => ({
   // Initial state
   activeMode: 1,
   shiftMode: false,
   alphaMode: false,
   angleUnit: 'D',
   numberFormat: 'NORM1',
+  decimalPlaces: 2,
+  scientificDigits: 5,
+  fractionResult: 'MIXED',
   inputOutputMode: 'MathI/MathO',
+  inputTemplate: null,
+  hasCalculated: false,
   variables: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, M: 0, x: 0, y: 0 },
   ans: 0,
   preAns: 0,
@@ -153,8 +173,36 @@ export const useCalcStore = create<CalcState>((set) => ({
   toggleShift: () => set((state) => ({ shiftMode: !state.shiftMode, alphaMode: false })),
   toggleAlpha: () => set((state) => ({ alphaMode: !state.alphaMode, shiftMode: false })),
   setAngleUnit: (unit) => set({ angleUnit: unit }),
+  cycleAngleUnit: () => set((state) => {
+    const units: AngleUnit[] = ['D', 'R', 'G'];
+    const currentIdx = units.indexOf(state.angleUnit);
+    return { angleUnit: units[(currentIdx + 1) % units.length] };
+  }),
   setNumberFormat: (format) => set({ numberFormat: format }),
+  cycleNumberFormat: () => set((state) => {
+    const formats: NumberFormat[] = ['NORM1', 'NORM2', 'FIX', 'SCI'];
+    const currentIdx = formats.indexOf(state.numberFormat);
+    return { numberFormat: formats[(currentIdx + 1) % formats.length] };
+  }),
+  setDecimalPlaces: (places) => set({ decimalPlaces: Math.max(0, Math.min(9, Math.round(places))) }),
+  setScientificDigits: (digits) => set({ scientificDigits: Math.max(1, Math.min(10, Math.round(digits))) }),
+  setFractionResult: (format) => set({ fractionResult: format }),
+  toggleFractionResult: () => set((state) => ({ fractionResult: state.fractionResult === 'MIXED' ? 'IMPROPER' : 'MIXED' })),
   setInputOutputMode: (mode) => set({ inputOutputMode: mode }),
+  toggleInputOutputMode: () => set((state) => ({ inputOutputMode: state.inputOutputMode === 'MathI/MathO' ? 'LineI/LineO' : 'MathI/MathO' })),
+  insertTemplate: (template) => set((state) => {
+    const templates: Record<InputTemplate, { display: string; expression: string }> = {
+      fraction: { display: '□/□', expression: '(□)/(□)' },
+      root: { display: '√□', expression: 'sqrt(□)' },
+      power: { display: '□^□', expression: '(□)^(□)' },
+      integral: { display: '∫□dx', expression: 'integral(□)' },
+      derivative: { display: 'd/dx□', expression: 'derivative(□)' },
+    };
+    const selected = templates[template];
+    const pos = Math.max(0, Math.min(state.cursorPosition, state.currentInput.length));
+    const next = state.currentInput.slice(0, pos) + selected.expression + state.currentInput.slice(pos);
+    return { currentInput: next, cursorPosition: pos + selected.expression.length, inputTemplate: template, hasCalculated: false, historyIndex: -1, shiftMode: false, alphaMode: false };
+  }),
   
   // Input handling with cursor
   appendInput: (char) => set((state) => {
@@ -163,6 +211,7 @@ export const useCalcStore = create<CalcState>((set) => ({
       currentInput: newInput,
       cursorPosition: newInput.length,
       historyIndex: -1,
+      hasCalculated: false,
       shiftMode: false,
       alphaMode: false,
     };
@@ -176,40 +225,44 @@ export const useCalcStore = create<CalcState>((set) => ({
       currentInput: newInput,
       cursorPosition: pos + char.length,
       historyIndex: -1,
+      hasCalculated: false,
       shiftMode: false,
       alphaMode: false,
     };
   }),
   
-  deleteAtCursor: () => set((state) => {
-    if (state.menuScreen || state.errorState || state.cursorPosition >= state.currentInput.length) return state;
-    const newInput = state.currentInput.slice(0, state.cursorPosition) + state.currentInput.slice(state.cursorPosition + 1);
-    return {
-      currentInput: newInput,
-      cursorPosition: Math.min(state.cursorPosition, newInput.length),
-      historyIndex: -1,
-    };
-  }),
+  deleteAtCursor: () => get().deleteBeforeCursor(),
   
   deleteBeforeCursor: () => set((state) => {
     if (state.menuScreen || state.errorState || state.cursorPosition <= 0) return state;
-    const pos = state.cursorPosition - 1;
-    const newInput = state.currentInput.slice(0, pos) + state.currentInput.slice(state.cursorPosition);
-    return { currentInput: newInput, cursorPosition: pos, historyIndex: -1 };
+    const pos = state.cursorPosition;
+    const textBefore = state.currentInput.slice(0, pos);
+    
+    // List of multi-character tokens to delete as a unit
+    const multiTokens = ['sin(', 'cos(', 'tan(', 'log(', 'ln(', 'sqrt(', 'd/dx(', '∫(', 'Σ(', 'Ans', '×10^', 'sinh(', 'cosh(', 'tanh(', 'asin(', 'acos(', 'atan(', 'asinh(', 'acosh(', 'atanh('];
+    let matchedTokenLength = 0;
+    
+    for (const token of multiTokens) {
+      if (textBefore.endsWith(token)) {
+        matchedTokenLength = token.length;
+        break;
+      }
+    }
+    
+    const deleteLen = matchedTokenLength > 0 ? matchedTokenLength : 1;
+    const newPos = pos - deleteLen;
+    const newInput = state.currentInput.slice(0, newPos) + state.currentInput.slice(pos);
+    return { currentInput: newInput, cursorPosition: newPos, historyIndex: -1, hasCalculated: false };
   }),
   
-  deleteLastToken: () => set((state) => {
-    if (state.menuScreen || state.errorState || state.cursorPosition <= 0) return state;
-    const pos = state.cursorPosition - 1;
-    const newInput = state.currentInput.slice(0, pos) + state.currentInput.slice(state.cursorPosition);
-    return { currentInput: newInput, cursorPosition: pos, historyIndex: -1 };
-  }),
+  deleteLastToken: () => get().deleteBeforeCursor(),
   
   clearAll: () => set({ 
     currentInput: '', 
     cursorPosition: 0,
     currentResult: '0',
     historyIndex: -1,
+    hasCalculated: false,
     shiftMode: false, 
     alphaMode: false,
     errorState: null,
@@ -293,6 +346,7 @@ export const useCalcStore = create<CalcState>((set) => ({
         ans: typeof result.value === 'number' ? result.value : state.ans,
         history: [...state.history, newHistoryEntry],
         historyIndex: -1,
+        hasCalculated: true,
         shiftMode: false,
         alphaMode: false,
         cursorPosition: state.currentInput.length,
