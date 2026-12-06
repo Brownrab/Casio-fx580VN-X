@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# AI / local tool directories
+.agents/
+.codex/
+.aws/
+
+# Test & coverage output
+coverage/
+playwright-report/
+test-results/
+
+# Build output (Vite)
+dist/
+dist-ssr/
+
+# Environment & local config files
+.env
+.env.local
+.env.*.local
+
+# Editor & OS temporary files
+.DS_Store
+Thumbs.db
+*.log
+*.local
+
+# Tauri build output
+src-tauri/target/
